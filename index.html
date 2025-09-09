@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Handledarboken – Körplan & Mängdträning (Automat)</title>
+  <style>
+    :root {
+      /* Dark theme - Primary */
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: rgba(139, 92, 246, 0.08);
+      --bg-card-hover: rgba(139, 92, 246, 0.12);
+      
+      /* Text colors - Strictly black or white */
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.9);
+      --text-muted: rgba(255, 255, 255, 0.7);
+      
+      /* Purple gradient accents */
+      --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+      --gradient-secondary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --gradient-subtle: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.1) 100%);
+      
+      /* Accent colors */
+      --accent-purple: #8b5cf6;
+      --accent-pink: #ec4899;
+      --accent-blue: #6366f1;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --accent-info: #06b6d4;
+      
+      /* Borders and shadows */
+      --border-subtle: rgba(139, 92, 246, 0.2);
+      --border-default: rgba(139, 92, 246, 0.4);
+      --border-strong: rgba(139, 92, 246, 0.6);
+      
+      /* Soft glow effects */
+      --glow-purple: 0 0 30px rgba(139, 92, 246, 0.6);
+      --glow-pink: 0 0 30px rgba(236, 72, 153, 0.6);
+      --glow-subtle: 0 0 15px rgba(139, 92, 246, 0.4);
+      
+      /* Shadows for depth */
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.8);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.8);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.9);
+      --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.9);
+      
+      /* Spacing scale */
+      --space-xs: 0.5rem;
+      --space-sm: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      
+      /* Border radius */
+      --radius-sm: 0.75rem;
+      --radius-md: 1rem;
+      --radius-lg: 1.25rem;
+      --radius-xl: 1.5rem;
+      --radius-full: 9999px;
+      
+      /* Transitions */
+      --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Header height for sticky positioning */
+      --header-height: auto;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', 'Helvetica', sans-serif;
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      pointer-events: none;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .toast {
+      width: 100%;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.95) 0%, rgba(236, 72, 153, 0.95) 100%);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xl), var(--glow-purple);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      pointer-events: auto;
+      animation: slideIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toast::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .toast.success {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.95) 0%, rgba(34, 197, 94, 0.95) 100%);
+      box-shadow: var(--shadow-xl), 0 0 30px rgba(16, 185, 129, 0.6);
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.95) 0%, rgba(220, 38, 38, 0.95) 100%);
+      box-shadow: var(--shadow-xl), 0 0 30px rgba(239, 68, 68, 0.6);
+    }
+
+    .toast.warning {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.95) 0%, rgba(217, 119, 6, 0.95) 100%);
+      box-shadow: var(--shadow-xl), 0 0 30px rgba(245, 158, 11, 0.6);
+    }
+
+    .toast.info {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.95) 0%, rgba(14, 165, 233, 0.95) 100%);
+      box-shadow: var(--shadow-xl), 0 0 30px rgba(6, 182, 212, 0.6);
+    }
+
+    .toast-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+      z-index: 1;
+    }
+
+    .toast-content {
+      flex: 1;
+      z-index: 1;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .toast-message {
+      font-size: 0.875rem;
+      opacity: 0.95;
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: var(--text-primary);
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-fast);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .toast-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      animation: progress 3s linear forwards;
+    }
+
+    @keyframes progress {
+      from {
+        width: 100%;
+      }
+      to {
+        width: 0%;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+    }
+
+    .toast.removing {
+      animation: slideOut 0.3s ease-in-out forwards;
+    }
+
+    /* Modal for prompts */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition-base);
+      padding: var(--space-md);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--gradient-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl), var(--glow-purple);
+      transform: scale(0.9);
+      transition: var(--transition-base);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      margin-bottom: var(--space-lg);
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .modal-body {
+      margin-bottom: var(--space-lg);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(139, 92, 246, 0.05);
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: var(--transition-fast);
+    }
+
+    .modal-input:focus {
+      outline: none;
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    h1 { font-size: clamp(1.5rem, 4vw, 1.875rem); }
+    h2 { font-size: clamp(1.25rem, 3vw, 1.5rem); margin-bottom: var(--space-md); color: var(--text-primary); }
+    h3 { font-size: clamp(1.125rem, 2.5vw, 1.25rem); margin-bottom: var(--space-sm); color: var(--text-primary); }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      color: var(--text-secondary);
+    }
+
+    b, strong {
+      color: var(--text-primary);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.98) 100%);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-md);
+    }
+
+    .row {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: var(--space-xs);
+    }
+
+    nav button {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      min-height: 44px;
+    }
+
+    nav button:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--border-default);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    nav button[aria-current="page"] {
+      background: var(--gradient-primary);
+      color: var(--text-primary);
+      border: none;
+      box-shadow: var(--glow-subtle);
+      font-weight: 600;
+    }
+
+    nav button[aria-current="page"]:hover {
+      box-shadow: var(--glow-purple);
+      transform: translateY(-2px);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      border: none;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-purple);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.alt {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      box-shadow: none;
+    }
+
+    .btn.alt:hover {
+      background: rgba(139, 92, 246, 0.25);
+      border-color: var(--accent-purple);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px dashed rgba(139, 92, 246, 0.3);
+      color: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .btn.ghost:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      color: var(--text-secondary);
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    .btn.danger {
+      background: linear-gradient(135deg, var(--accent-danger), #dc2626);
+    }
+
+    .btn.warn {
+      background: linear-gradient(135deg, var(--accent-warning), #d97706);
+    }
+
+    .btn.small {
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.75rem;
+      min-height: 36px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--gradient-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+      opacity: 0.8;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg), var(--glow-subtle);
+      border-color: var(--border-default);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(236, 72, 153, 0.15) 100%);
+    }
+
+    /* Grid layouts */
+    .grid {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .grid.cards {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+
+    /* KPI Cards */
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .kpi .card {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--gradient-subtle);
+      border: 1px solid var(--border-default);
+      padding: var(--space-md);
+    }
+
+    .kpi .val {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-weight: 500;
+      transition: var(--transition-fast);
+    }
+
+    .tag.ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .tag.warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .tag.danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+      margin-top: var(--space-sm);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(139, 92, 246, 0.05);
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: var(--transition-fast);
+      min-height: 44px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--space-md) center;
+      padding-right: calc(var(--space-md) * 2.5);
+    }
+
+    select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    /* Lists */
+    .list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .list .item {
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+      padding: var(--space-md);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: rgba(139, 92, 246, 0.05);
+      transition: var(--transition-fast);
+    }
+
+    .list .item:hover {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: var(--border-default);
+    }
+
+    /* Checkboxes */
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent-purple);
+      flex-shrink: 0;
+    }
+
+    /* Sections */
+    .section {
+      display: none;
+      padding: var(--space-lg) 0;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Sticky tools - Updated for mobile */
+    .sticky-tools {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.95) 100%);
+      backdrop-filter: blur(20px);
+      padding: var(--space-md);
+      margin: 0 calc(-1 * var(--space-md));
+      margin-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Pills */
+    .pill-group {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pill {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      transition: var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    /* Timer display */
+    .timer {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .timer .phases {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .phase {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      text-align: center;
+      background: rgba(139, 92, 246, 0.05);
+      transition: var(--transition-base);
+    }
+
+    .phase[aria-current="true"] {
+      background: var(--gradient-subtle);
+      border-color: var(--accent-purple);
+      box-shadow: var(--glow-subtle);
+    }
+
+    .bigtime {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Utilities */
+    .muted {
+      color: var(--text-muted) !important;
+    }
+
+    .muted * {
+      color: var(--text-muted) !important;
+    }
+
+    .small {
+      font-size: 0.875rem;
+    }
+
+    .hr {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+      margin: var(--space-lg) 0;
+    }
+
+    .danger-zone {
+      border-left: 3px solid var(--accent-danger);
+      padding-left: var(--space-md);
+    }
+
+    /* Details/Summary */
+    details {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      background: rgba(139, 92, 246, 0.08);
+      transition: var(--transition-base);
+    }
+
+    details[open] {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: var(--border-default);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-primary);
+      padding: var(--space-xs);
+      transition: var(--transition-fast);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    summary:hover {
+      color: var(--accent-purple);
+    }
+
+    /* Footer */
+    footer {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: var(--space-xl);
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      margin-top: var(--space-2xl);
+      background: linear-gradient(180deg, transparent, rgba(139, 92, 246, 0.05));
+    }
+
+    /* Split layout */
+    .row.split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      .sticky-tools {
+        position: static;
+        margin: 0 calc(-1 * var(--space-md)) var(--space-md);
+        border-radius: 0;
+      }
+
+      .sticky-tools .row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-sm);
+      }
+
+      .sticky-tools .spacer {
+        display: none;
+      }
+
+      .sticky-tools select {
+        width: 100%;
+        max-width: none !important;
+      }
+
+      .pill-group {
+        max-width: 100%;
+        padding-bottom: var(--space-xs);
+      }
+
+      nav {
+        margin-left: calc(-1 * var(--space-md));
+        margin-right: calc(-1 * var(--space-md));
+        padding: 0 var(--space-md) var(--space-sm);
+      }
+
+      .modal {
+        padding: var(--space-lg);
+        margin: var(--space-md);
+      }
+
+      .grid.cards {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi .card {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+      }
+
+      .timer .phases {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .phase {
+        padding: var(--space-lg);
+      }
+
+      /* Touch-friendly spacing */
+      .row {
+        gap: var(--space-sm);
+      }
+
+      button, .btn {
+        min-height: 48px;
+        padding: var(--space-md);
+      }
+
+      .btn.small {
+        min-height: 40px;
+        padding: var(--space-sm);
+      }
+
+      input, select, textarea {
+        font-size: 16px; /* Prevents zoom on iOS */
+      }
+
+      .card {
+        padding: var(--space-md);
+        margin-bottom: var(--space-sm);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .wrap {
+        padding: var(--space-sm);
+      }
+
+      header .wrap {
+        padding: var(--space-md) var(--space-sm);
+      }
+    }
+
+    /* Desktop optimizations */
+    @media (min-width: 769px) {
+      .row.split {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+
+      .wrap {
+        padding: var(--space-md) var(--space-lg);
+      }
+
+      .sticky-tools {
+        margin-left: calc(-1 * var(--space-lg));
+        margin-right: calc(-1 * var(--space-lg));
+        padding: var(--space-md) var(--space-lg);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .grid.cards {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      .sticky-tools,
+      nav,
+      footer,
+      .btn,
+      button,
+      select,
+      input,
+      textarea {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+        color: black;
+      }
+
+      .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-purple), var(--accent-pink));
+      border-radius: var(--radius-full);
+      border: 2px solid rgba(0, 0, 0, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--accent-pink), var(--accent-purple));
+    }
+
+    /* List styles */
+    ul, ol {
+      color: var(--text-secondary);
+      padding-left: var(--space-lg);
+    }
+
+    ul li, ol li {
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 0.875rem;
+    }
+
+    /* Accessibility improvements */
+    :focus-visible {
+      outline: 2px solid var(--accent-purple);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Modal for prompts -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Titel</h3>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="modal-input" id="modalInput" placeholder="Skriv här...">
+      </div>
+      <div class="modal-footer">
+        <button class="btn ghost" id="modalCancel">Avbryt</button>
+        <button class="btn" id="modalConfirm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmOverlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">Bekräfta</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">Är du säker?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn ghost" id="confirmCancel">Avbryt</button>
+        <button class="btn danger" id="confirmOk">Bekräfta</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <div class="row">
+        <h1>Handledarboken – Körplan (Automat)</h1>
+        <div class="spacer"></div>
+      </div>
+      <nav id="nav"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PLAN -->
+    <section id="plan" class="section active">
+      <div class="sticky-tools">
+        <div class="row">
+          <div class="pill-group">
+            <span class="pill">Observationsrutin: Speglar → Blinka → Placering → Anpassa fart → Döda vinkeln</span>
+            <span class="pill">3-sek-regeln</span>
+            <span class="pill">Mjuka kommandon</span>
+          </div>
+          <div class="spacer"></div>
+          <select id="statusFilter">
+            <option value="alla">Filtrera: Alla pass</option>
+            <option value="Ej påbörjad">Ej påbörjad</option>
+            <option value="Övar">Övar</option>
+            <option value="Sitter">Sitter</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="card">
+          <div class="val" id="kpiDone">0</div>
+          <div>
+            <div>Pass klara</div>
+            <span class="muted small">("Sitter")</span><br>
+            <span class="muted small" id="kpiDonePct"></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="val" id="kpiTime">0h</div>
+          <div>
+            <div>Träningstid loggad</div>
+            <span class="muted small">brief + körning + reflektion</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="val" id="kpiLogs">0</div>
+          <div>Loggar</div>
+        </div>
+      </div>
+
+      <h2>Körplan – 12 pass</h2>
+      <div class="grid cards" id="passList"></div>
+
+      <details style="margin-top: var(--space-xl)">
+        <summary><b>Rekommenderade specialpass</b></summary>
+        <div class="grid cards" style="margin-top: var(--space-md)">
+          <div class="card">
+            <h3>Mörkerkörning</h3>
+            <ul class="muted">
+              <li>Helljus/halvljus, möten, reflexer</li>
+              <li>Håll blicken långt fram; anpassa fart</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Regn/snö/halt</h3>
+            <ul class="muted">
+              <li>Längre bromssträcka – öka avstånd</li>
+              <li>Mjuk gas/broms; testa ABS‑nödbroms på säker plats</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Avancerad parkering</h3>
+            <ul class="muted">
+              <li>Fickparkering, trånga utrymmen</li>
+              <li>Vändning med backning; lutning och hjulställning</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- CHECKLISTA -->
+    <section id="check" class="section">
+      <div class="row split">
+        <div class="card">
+          <h2>Checklista före start</h2>
+          <div id="preDriveList" class="list"></div>
+          <div class="row" style="margin-top: var(--space-lg)">
+            <button id="resetPreDrive" class="btn alt small">Återställ</button>
+            <div class="spacer"></div>
+            <label class="small" style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="autoResetPre" /> 
+              <span>Återställ automatiskt när nytt pass startas</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h2>Observationsrutin</h2>
+            <ol>
+              <li>Speglar</li>
+              <li>Blinka</li>
+              <li>Placering</li>
+              <li>Anpassa fart</li>
+              <li>Kontroll av döda vinkeln</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h2>Automat-lathund</h2>
+            <ul>
+              <li>Endast höger fot på gas/broms</li>
+              <li>D för körning, R för backning, P vid parkering</li>
+              <li>Krypkörning: släpp bromsen mjukt</li>
+              <li>Backe: Auto Hold/fotbroms</li>
+              <li>Backkamera/sensorer = hjälpmedel</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASS & TIMER -->
+    <section id="session" class="section">
+      <div class="row split">
+        <div>
+          <div class="card">
+            <div class="row">
+              <h2>Pass & Timer</h2>
+              <div class="spacer"></div>
+              <select id="currentPassSelect"></select>
+            </div>
+
+            <div id="currentPassCard" class="card" style="margin-top: var(--space-md)">
+              <div class="muted small">Valt pass</div>
+              <h3 id="cpTitle"></h3>
+              <div class="pill-group small">
+                <span class="pill" id="cpEnv"></span>
+                <span class="pill">Mål:</span>
+              </div>
+              <p id="cpGoal"></p>
+              <div class="row">
+                <select id="cpStatus">
+                  <option>Ej påbörjad</option>
+                  <option>Övar</option>
+                  <option>Sitter</option>
+                </select>
+                <button id="markDone" class="btn small">Markera som "Sitter"</button>
+                <button id="sessionNotesBtn" class="btn alt small">Anteckningar</button>
+                <div class="spacer"></div>
+                <span id="cpProgressTag" class="tag">Status</span>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: var(--space-md)">
+              <div class="row">
+                <h3>Timer</h3>
+                <div class="spacer"></div>
+                <label class="small" style="display: flex; align-items: center; gap: 8px;">
+                  <input type="checkbox" id="autoLog" /> 
+                  <span>Fråga om logg när passet är klart</span>
+                </label>
+              </div>
+              <div class="timer">
+                <div class="row">
+                  <div style="flex: 1">
+                    <label>Brief (min)</label>
+                    <input type="number" id="tBrief" value="5" min="0" max="60" />
+                  </div>
+                  <div style="flex: 1">
+                    <label>Körning (min)</label>
+                    <input type="number" id="tDrive" value="35" min="0" max="240" />
+                  </div>
+                  <div style="flex: 1">
+                    <label>Reflektion (min)</label>
+                    <input type="number" id="tRef" value="5" min="0" max="60" />
+                  </div>
+                </div>
+                <div class="phases">
+                  <div class="phase" id="pBrief" aria-current="true">
+                    <div class="muted small">Brief</div>
+                    <div class="bigtime" id="timeBrief">05:00</div>
+                  </div>
+                  <div class="phase" id="pDrive" aria-current="false">
+                    <div class="muted small">Körning</div>
+                    <div class="bigtime" id="timeDrive">35:00</div>
+                  </div>
+                  <div class="phase" id="pRef" aria-current="false">
+                    <div class="muted small">Reflektion</div>
+                    <div class="bigtime" id="timeRef">05:00</div>
+                  </div>
+                </div>
+                <div class="row">
+                  <button id="startTimer" class="btn">Starta</button>
+                  <button id="pauseTimer" class="btn alt">Pausa</button>
+                  <button id="resetTimer" class="btn ghost">Återställ</button>
+                  <div class="spacer"></div>
+                  <span>Total: <b id="timeTotal">45 min</b></span>
+                </div>
+                <div class="hr"></div>
+                <label>Övningsmiljö/rutt (valfritt)</label>
+                <input id="sessionEnv" placeholder="Ex: ICA-parkeringen → villaområdet → rondellen vid skolan" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Snabblogg</h3>
+          <div class="row">
+            <button id="quickGood" class="btn small">+ Gick bra</button>
+            <button id="quickImprove" class="btn alt small">+ Att förbättra</button>
+            <div class="spacer"></div>
+            <button id="openLogForm" class="btn small">Öppna loggformulär</button>
+          </div>
+          <div id="quickNotes" class="list" style="margin-top: var(--space-md)"></div>
+          <div class="hr"></div>
+          <div class="muted small">Tips att utvärdera</div>
+          <ul class="muted small">
+            <li>3 saker som gick bra</li>
+            <li>1 sak att förbättra</li>
+            <li>Vad såg du tidigt?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGG -->
+    <section id="log" class="section">
+      <div class="row">
+        <h2>Körlogg</h2>
+        <div class="spacer"></div>
+        <input id="logSearch" placeholder="Sök i loggar…">
+        <button id="exportBtn" class="btn alt small">Exportera</button>
+        <label class="btn alt small" for="importFile">Importera</label>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+        <button id="printBtn" class="btn small">Skriv ut</button>
+      </div>
+
+      <details open style="margin: var(--space-lg) 0">
+        <summary><b>Ny logg</b></summary>
+        <div class="grid" style="margin-top: var(--space-md)">
+          <div class="row">
+            <div style="flex: 1">
+              <label>Datum</label>
+              <input id="fDate" type="date">
+            </div>
+            <div style="flex: 2">
+              <label>Pass</label>
+              <select id="fPass"></select>
+            </div>
+            <div style="flex: 1">
+              <label>Tid (min)</label>
+              <input id="fMinutes" type="number" min="0" value="45">
+            </div>
+          </div>
+          <label>Miljö/rutt</label>
+          <input id="fEnv" placeholder="Var körde ni?" />
+          <label>Vad tränade vi</label>
+          <input id="fWhat" placeholder="Fokus i passet…" />
+          <label>Gick bra</label>
+          <textarea id="fGood"></textarea>
+          <label>Att förbättra</label>
+          <textarea id="fImprove"></textarea>
+          <label>Hemläxa</label>
+          <textarea id="fHomework"></textarea>
+          <div class="row" style="margin-top: var(--space-lg)">
+            <button id="saveLog" class="btn">Spara logg</button>
+            <button id="clearForm" class="btn ghost">Töm</button>
+            <div class="spacer"></div>
+            <span class="muted small">Tips: fylls i automatiskt när pass-timer slutar</span>
+          </div>
+        </div>
+      </details>
+
+      <div id="logList" class="grid" style="margin-top: var(--space-md)"></div>
+    </section>
+
+    <!-- STAT & INSTÄLLNINGAR -->
+    <section id="stats" class="section">
+      <div class="row split">
+        <div>
+          <h2>Statistik</h2>
+          <div class="kpi">
+            <div class="card">
+              <div class="val" id="sTotalMin">0 min</div>
+              <div>Totalt loggade minuter</div>
+            </div>
+            <div class="card">
+              <div class="val" id="sSessions">0</div>
+              <div>Antal loggar</div>
+            </div>
+            <div class="card">
+              <div class="val" id="sMastered">0/12</div>
+              <div>Pass "Sitter"</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top: var(--space-md)">
+            <h3>Senaste loggar</h3>
+            <div id="recentLogs" class="list"></div>
+          </div>
+        </div>
+        <div>
+          <h2>Inställningar</h2>
+          <div class="card">
+            <label>Standardtider (min)</label>
+            <div class="row">
+              <input id="setBrief" type="number" min="0" value="5" style="flex: 1">
+              <input id="setDrive" type="number" min="0" value="35" style="flex: 1">
+              <input id="setRef" type="number" min="0" value="5" style="flex: 1">
+              <div class="spacer"></div>
+              <button id="saveDefaults" class="btn small">Spara</button>
+            </div>
+            <label class="small" style="margin-top: var(--space-md); display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="setAutoLog"> 
+              <span>Fråga om logg när pass slutar</span>
+            </label>
+          </div>
+          <div class="card danger-zone" style="margin-top: var(--space-md)">
+            <h3>Reset</h3>
+            <p class="muted small">Nollställ allt sparat</p>
+            <button id="hardReset" class="btn danger">Rensa allt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    © Handledarboken – privat mängdträning (automat). All data lagras lokalt.
+  </footer>
+
+  <script>
+    // ---------- Toast System ----------
+    class Toast {
+      constructor() {
+        this.container = document.getElementById('toastContainer');
+      }
+
+      show(message, type = 'info', title = '') {
+        const icons = {
+          success: '✓',
+          error: '✕',
+          warning: '⚠',
+          info: 'ℹ',
+          default: '💜'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        toast.innerHTML = `
+          <div class="toast-icon">${icons[type] || icons.default}</div>
+          <div class="toast-content">
+            ${title ? `<div class="toast-title">${title}</div>` : ''}
+            <div class="toast-message">${message}</div>
+          </div>
+          <button class="toast-close">✕</button>
+          <div class="toast-progress"></div>
+        `;
+
+        this.container.appendChild(toast);
+
+        const closeBtn = toast.querySelector('.toast-close');
+        closeBtn.onclick = () => this.remove(toast);
+
+        setTimeout(() => this.remove(toast), 3000);
+      }
+
+      remove(toast) {
+        toast.classList.add('removing');
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        }, 300);
+      }
+
+      success(message, title = 'Klart!') {
+        this.show(message, 'success', title);
+      }
+
+      error(message, title = 'Fel') {
+        this.show(message, 'error', title);
+      }
+
+      warning(message, title = 'Varning') {
+        this.show(message, 'warning', title);
+      }
+
+      info(message, title = '') {
+        this.show(message, 'info', title);
+      }
+    }
+
+    const toast = new Toast();
+
+    // ---------- Modal System ----------
+    class Modal {
+      constructor() {
+        this.modalOverlay = document.getElementById('modalOverlay');
+        this.modalTitle = document.getElementById('modalTitle');
+        this.modalInput = document.getElementById('modalInput');
+        this.modalCancel = document.getElementById('modalCancel');
+        this.modalConfirm = document.getElementById('modalConfirm');
+        
+        this.confirmOverlay = document.getElementById('confirmOverlay');
+        this.confirmTitle = document.getElementById('confirmTitle');
+        this.confirmMessage = document.getElementById('confirmMessage');
+        this.confirmCancel = document.getElementById('confirmCancel');
+        this.confirmOk = document.getElementById('confirmOk');
+        
+        this.currentResolve = null;
+      }
+
+      prompt(title, defaultValue = '') {
+        return new Promise((resolve) => {
+          this.currentResolve = resolve;
+          this.modalTitle.textContent = title;
+          this.modalInput.value = defaultValue;
+          this.modalOverlay.classList.add('active');
+          this.modalInput.focus();
+          
+          const handleConfirm = () => {
+            const value = this.modalInput.value;
+            this.modalOverlay.classList.remove('active');
+            this.currentResolve(value);
+            cleanup();
+          };
+          
+          const handleCancel = () => {
+            this.modalOverlay.classList.remove('active');
+            this.currentResolve(null);
+            cleanup();
+          };
+          
+          const handleKeydown = (e) => {
+            if (e.key === 'Enter') handleConfirm();
+            if (e.key === 'Escape') handleCancel();
+          };
+          
+          const cleanup = () => {
+            this.modalConfirm.removeEventListener('click', handleConfirm);
+            this.modalCancel.removeEventListener('click', handleCancel);
+            this.modalInput.removeEventListener('keydown', handleKeydown);
+          };
+          
+          this.modalConfirm.addEventListener('click', handleConfirm);
+          this.modalCancel.addEventListener('click', handleCancel);
+          this.modalInput.addEventListener('keydown', handleKeydown);
+        });
+      }
+
+      confirm(message, title = 'Bekräfta') {
+        return new Promise((resolve) => {
+          this.currentResolve = resolve;
+          this.confirmTitle.textContent = title;
+          this.confirmMessage.textContent = message;
+          this.confirmOverlay.classList.add('active');
+          
+          const handleOk = () => {
+            this.confirmOverlay.classList.remove('active');
+            this.currentResolve(true);
+            cleanup();
+          };
+          
+          const handleCancel = () => {
+            this.confirmOverlay.classList.remove('active');
+            this.currentResolve(false);
+            cleanup();
+          };
+          
+          const cleanup = () => {
+            this.confirmOk.removeEventListener('click', handleOk);
+            this.confirmCancel.removeEventListener('click', handleCancel);
+          };
+          
+          this.confirmOk.addEventListener('click', handleOk);
+          this.confirmCancel.addEventListener('click', handleCancel);
+        });
+      }
+    }
+
+    const modal = new Modal();
+
+    // ---------- Data ----------
+    const defaultPasses = [
+      {id:1, fokus:"Bilkontroll & krypkörning (auto)", miljo:"Stor tom parkering", mal:"Mjuk broms/gas, rak körning i 15–20 km/h, säkra stopp utan ryck", status:"Ej påbörjad", notes:""},
+      {id:2, fokus:"Styrning & lågfart", miljo:"Parkering/industriområde", mal:"Jämn ratteknik, hålla linje genom svaga svängar, titta långt fram", status:"Ej påbörjad", notes:""},
+      {id:3, fokus:"Backning grund", miljo:"Parkering", mal:"Backa rakt 15–20 m, backa i lätt sväng, stanna mot markör – med omvärldskontroll", status:"Ej påbörjad", notes:""},
+      {id:4, fokus:"Parkering grund", miljo:"Parkeringsfält", mal:"Rakt in/ut, sned parkering, backa in – inom rutan utan korrigering", status:"Ej påbörjad", notes:""},
+      {id:5, fokus:"Villaområde 30", miljo:"Lugna bostadsgator", mal:"Håller 30, högerregeln och utfartsregeln korrekt, tydliga tecken", status:"Ej påbörjad", notes:""},
+      {id:6, fokus:"Korsningar (väjnings-/stopplikt)", miljo:"40–50-vägar m. enklare korsningar", mal:"Rätt observationsordning, anpassad fart, smidiga svängar (utan att bromsa sent)", status:"Ej påbörjad", notes:""},
+      {id:7, fokus:"Cirkulationsplats", miljo:"Mindre rondeller", mal:"Rätt filval, tydlig blinkning ut, bibehåller flyt och avstånd", status:"Ej påbörjad", notes:""},
+      {id:8, fokus:"Körfältsbyten & sidoförflyttning", miljo:"2-filiga 50-vägar", mal:"5 säkra filbyten med döda vinkeln-kontroll och rätt fart", status:"Ej påbörjad", notes:""},
+      {id:9, fokus:"Stadstrafik med oskyddade", miljo:"Tätare trafik, cykelbanor", mal:"Prioritera gående/cyklister, bussregel, placering nära korsningar", status:"Ej påbörjad", notes:""},
+      {id:10, fokus:"Landsväg 70–90", miljo:"Landsväg m. möten/krön/kurvor", mal:"3-sek-regeln, rätt placering i kurva/krön, vilt-risktänk", status:"Ej påbörjad", notes:""},
+      {id:11, fokus:"Motortrafikled/motorväg", miljo:"På-/avfarter", mal:"2 påfarter + 2 avfarter med rätt acceleration, vävning och avstånd", status:"Ej påbörjad", notes:""},
+      {id:12, fokus:"Självständig körning + eco", miljo:"Blandade miljöer", mal:"20–30 min efter skylt/navi utan hjälp; mjuk, sparsam körning", status:"Ej påbörjad", notes:""},
+    ];
+    
+    const preDriveItems = [
+      "Stol, ratt, bälte och speglar rätt",
+      "Rutor fria, rätt belysning (även bakljus vid dåligt ljus)",
+      "Känn på bromsen, inga varningslampor",
+      "Genomgång av dagens mål och rutt",
+      "Nödplan: var och hur stannar vi säkert om något blir fel?"
+    ];
+
+    // ---------- State ----------
+    const STORAGE_KEY = "hb_app_state_v1";
+    let state = loadState() || {
+      passes: defaultPasses,
+      currentPassId: 1,
+      logs: [],
+      checklist: {preDrive: Array(preDriveItems.length).fill(false), autoResetPre:false},
+      timers: {brief:5, drive:35, ref:5},
+      settings: {dark:true, autoLog:true},
+      quickNotes: [],
+    };
+
+    function saveState(){ 
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); 
+      renderAll(false); 
+    }
+    
+    function loadState(){ 
+      try{ 
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)); 
+      }catch(e){ 
+        return null; 
+      } 
+    }
+
+    // ---------- Nav ----------
+    const sections = [
+      {id:"plan", name:"Plan"},
+      {id:"check", name:"Checklista"},
+      {id:"session", name:"Pass & Timer"},
+      {id:"log", name:"Logg"},
+      {id:"stats", name:"Statistik"},
+    ];
+    
+    const navEl = document.getElementById("nav");
+    sections.forEach(s=>{
+      const b = document.createElement("button");
+      b.textContent = s.name;
+      b.onclick = ()=>showSection(s.id);
+      b.id = "nav-"+s.id;
+      navEl.appendChild(b);
+    });
+    
+    function showSection(id){
+      document.querySelectorAll(".section").forEach(sec=>sec.classList.remove("active"));
+      const targetSection = document.getElementById(id);
+      if(targetSection) {
+        targetSection.classList.add("active");
+      }
+      document.querySelectorAll("nav button").forEach(b=>b.removeAttribute("aria-current"));
+      const navButton = document.getElementById("nav-"+id);
+      if(navButton) {
+        navButton.setAttribute("aria-current","page");
+      }
+      if(id==="stats") renderStats();
+      if(id==="log") renderLogList();
+      if(id==="session") renderCurrentPassUI();
+      if(id==="check") renderChecklist();
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- Plan render ----------
+    const passList = document.getElementById("passList");
+    const statusFilter = document.getElementById("statusFilter");
+    const kpiDone = document.getElementById("kpiDone");
+    const kpiDonePct = document.getElementById("kpiDonePct");
+    const kpiTime = document.getElementById("kpiTime");
+    const kpiLogs = document.getElementById("kpiLogs");
+
+    if(statusFilter) {
+      statusFilter.onchange = ()=>renderPlan();
+    }
+
+    function renderPlan(){
+      if(!passList) return;
+      passList.innerHTML = "";
+      const filt = statusFilter.value;
+      const total = state.passes.length;
+      const done = state.passes.filter(p=>p.status==="Sitter").length;
+      if(kpiDone) kpiDone.textContent = done;
+      if(kpiDonePct) kpiDonePct.textContent = Math.round(done/total*100)+"% av 12";
+      const minutes = state.logs.reduce((s,l)=>s+(Number(l.minutes)||0),0);
+      const h = Math.floor(minutes/60), m = minutes%60;
+      if(kpiTime) kpiTime.textContent = (h>0? h+"h ":"") + m+"m";
+      if(kpiLogs) kpiLogs.textContent = state.logs.length;
+
+      state.passes
+        .filter(p=>filt==="alla" || p.status===filt)
+        .forEach(p=>{
+          const card = document.createElement("div");
+          card.className="card";
+          card.innerHTML = `
+            <div class="row">
+              <div>
+                <div class="muted small">Pass ${p.id}</div>
+                <h3 style="margin: 4px 0;">${p.fokus}</h3>
+              </div>
+              <div class="spacer"></div>
+              <span class="tag ${p.status==='Sitter'?'ok':(p.status==='Övar'?'warn':'')}">${p.status}</span>
+            </div>
+            <div class="muted small" style="margin-top: var(--space-sm)">
+              <b>Miljö:</b> ${p.miljo}
+            </div>
+            <div class="muted" style="margin-top: var(--space-sm)">
+              <b>Mål:</b> ${p.mal}
+            </div>
+            <div class="hr"></div>
+            <div class="row">
+              <select data-select-status="${p.id}">
+                <option ${p.status==='Ej påbörjad'?'selected':''}>Ej påbörjad</option>
+                <option ${p.status==='Övar'?'selected':''}>Övar</option>
+                <option ${p.status==='Sitter'?'selected':''}>Sitter</option>
+              </select>
+              <button class="btn small" data-choose="${p.id}">Välj som pass</button>
+              <button class="btn alt small" data-note="${p.id}">Anteckningar</button>
+              <div class="spacer"></div>
+              <button class="btn ghost small" data-expand="${p.id}">Detaljer</button>
+            </div>
+            ${p.notes? `<div class="muted small" style="margin-top: var(--space-sm)">Anteckningar: ${escapeHtml(p.notes)}</div>`:""}
+          `;
+          passList.appendChild(card);
+        });
+
+      // Bind actions
+      passList.querySelectorAll("[data-select-status]").forEach(sel=>{
+        sel.onchange = (e)=>{
+          e.stopPropagation();
+          const id = Number(sel.getAttribute("data-select-status"));
+          const pass = state.passes.find(x=>x.id===id);
+          if(pass) {
+            pass.status = sel.value;
+            saveState();
+            toast.success(`Pass ${id} uppdaterat till "${sel.value}"`);
+          }
+        };
+      });
+      
+      passList.querySelectorAll("[data-choose]").forEach(btn=>{
+        btn.onclick = (e)=>{
+          e.stopPropagation();
+          const id = Number(btn.getAttribute("data-choose"));
+          state.currentPassId = id;
+          saveState();
+          showSection("session");
+          toast.info(`Pass ${id} valt för session`);
+        };
+      });
+      
+      passList.querySelectorAll("[data-note]").forEach(btn=>{
+        btn.onclick = async (e)=>{
+          e.stopPropagation();
+          await editPassNotes(Number(btn.getAttribute("data-note")));
+        };
+      });
+      
+      passList.querySelectorAll("[data-expand]").forEach(btn=>{
+        btn.onclick = (e)=>{
+          e.stopPropagation();
+          const id = Number(btn.getAttribute("data-expand"));
+          const pass = state.passes.find(p=>p.id===id);
+          if(pass) {
+            toast.info(`Miljö: ${pass.miljo}<br>Mål: ${pass.mal}`, `Pass ${id} - Detaljer`);
+          }
+        };
+      });
+    }
+
+    async function editPassNotes(id){
+      const p = state.passes.find(x=>x.id===id);
+      if(p) {
+        const txt = await modal.prompt(`Anteckningar för Pass ${id}:`, p.notes||"");
+        if(txt!==null){ 
+          p.notes = txt; 
+          saveState();
+          toast.success('Anteckningar sparade');
+        }
+      }
+    }
+
+    // ---------- Checklist ----------
+    const preDriveList = document.getElementById("preDriveList");
+    const resetPreDrive = document.getElementById("resetPreDrive");
+    const autoResetPre = document.getElementById("autoResetPre");
+
+    function renderChecklist(){
+      if(!preDriveList) return;
+      preDriveList.innerHTML = "";
+      preDriveItems.forEach((it,idx)=>{
+        const row = document.createElement("div");
+        row.className = "item";
+        const cb = document.createElement("input");
+        cb.type="checkbox"; 
+        cb.checked = !!state.checklist.preDrive[idx];
+        cb.onchange = ()=>{ 
+          state.checklist.preDrive[idx]=cb.checked; 
+          saveState(); 
+        };
+        const label = document.createElement("div");
+        label.innerHTML = `<b>${it}</b>`;
+        row.appendChild(cb); 
+        row.appendChild(label);
+        preDriveList.appendChild(row);
+      });
+      
+      if(autoResetPre) {
+        autoResetPre.checked = !!state.checklist.autoResetPre;
+        autoResetPre.onchange = ()=>{ 
+          state.checklist.autoResetPre = autoResetPre.checked; 
+          saveState(); 
+        };
+      }
+      
+      if(resetPreDrive) {
+        resetPreDrive.onclick = ()=>{ 
+          state.checklist.preDrive = Array(preDriveItems.length).fill(false); 
+          saveState(); 
+          toast.info('Checklista återställd');
+        };
+      }
+    }
+
+    // ---------- Session & Timer ----------
+    const currentPassSelect = document.getElementById("currentPassSelect");
+    const cpTitle = document.getElementById("cpTitle");
+    const cpEnv = document.getElementById("cpEnv");
+    const cpGoal = document.getElementById("cpGoal");
+    const cpStatus = document.getElementById("cpStatus");
+    const cpProgressTag = document.getElementById("cpProgressTag");
+    const markDone = document.getElementById("markDone");
+    const sessionNotesBtn = document.getElementById("sessionNotesBtn");
+    const sessionEnv = document.getElementById("sessionEnv");
+    const autoLog = document.getElementById("autoLog");
+
+    // Timer elements
+    const tBrief = document.getElementById("tBrief");
+    const tDrive = document.getElementById("tDrive");
+    const tRef = document.getElementById("tRef");
+    const timeBrief = document.getElementById("timeBrief");
+    const timeDrive = document.getElementById("timeDrive");
+    const timeRef = document.getElementById("timeRef");
+    const pBrief = document.getElementById("pBrief");
+    const pDrive = document.getElementById("pDrive");
+    const pRef = document.getElementById("pRef");
+    const startTimerBtn = document.getElementById("startTimer");
+    const pauseTimerBtn = document.getElementById("pauseTimer");
+    const resetTimerBtn = document.getElementById("resetTimer");
+    const timeTotal = document.getElementById("timeTotal");
+
+    let timerInterval = null;
+    let phase = 0; 
+    let remaining = [0,0,0];
+    let audioCtx = null;
+
+    function initTimerFromDefaults(){
+      if(tBrief) tBrief.value = state.timers.brief;
+      if(tDrive) tDrive.value = state.timers.drive;
+      if(tRef) tRef.value = state.timers.ref;
+      if(autoLog) autoLog.checked = state.settings.autoLog;
+      resetTimer();
+    }
+
+    function updateTotalLabel(){
+      const total = Number(tBrief?.value||0)+Number(tDrive?.value||0)+Number(tRef?.value||0);
+      if(timeTotal) timeTotal.textContent = total+" min";
+    }
+
+    if(tBrief) tBrief.oninput = ()=>{ formatPhaseTimes(); updateTotalLabel(); };
+    if(tDrive) tDrive.oninput = ()=>{ formatPhaseTimes(); updateTotalLabel(); };
+    if(tRef) tRef.oninput = ()=>{ formatPhaseTimes(); updateTotalLabel(); };
+
+    function formatClock(sec){
+      const m = Math.floor(sec/60), s = sec%60;
+      return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+    }
+
+    function formatPhaseTimes(){
+      remaining[0] = Math.max(0, Math.round(Number(tBrief?.value||0))*60);
+      remaining[1] = Math.max(0, Math.round(Number(tDrive?.value||0))*60);
+      remaining[2] = Math.max(0, Math.round(Number(tRef?.value||0))*60);
+      if(timeBrief) timeBrief.textContent = formatClock(remaining[0]);
+      if(timeDrive) timeDrive.textContent = formatClock(remaining[1]);
+      if(timeRef) timeRef.textContent = formatClock(remaining[2]);
+      setPhase(0);
+      updateTotalLabel();
+    }
+
+    function setPhase(p){
+      phase = p;
+      if(pBrief) pBrief.setAttribute("aria-current", phase===0);
+      if(pDrive) pDrive.setAttribute("aria-current", phase===1);
+      if(pRef) pRef.setAttribute("aria-current", phase===2);
+    }
+
+    function ensureAudio(){
+      if(!audioCtx){
+        try{ 
+          audioCtx = new (window.AudioContext||window.webkitAudioContext)(); 
+        }catch(e){}
+      }
+    }
+    
+    function beep(){
+      try{
+        ensureAudio();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type="sine"; 
+        o.frequency.value=880;
+        o.connect(g); 
+        g.connect(audioCtx.destination);
+        g.gain.value = 0.0001;
+        g.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime+0.02);
+        o.start(); 
+        o.stop(audioCtx.currentTime+0.18);
+      }catch(e){}
+    }
+
+    function startTimer(){
+      ensureAudio();
+      if(timerInterval) return;
+      timerInterval = setInterval(tick, 1000);
+      toast.info('Timer startad');
+    }
+    
+    function pauseTimer(){
+      if(timerInterval){ 
+        clearInterval(timerInterval); 
+        timerInterval=null;
+        toast.info('Timer pausad');
+      }
+    }
+    
+    function resetTimer(){
+      pauseTimer();
+      formatPhaseTimes();
+      toast.info('Timer återställd');
+    }
+    
+    function tick(){
+      if(phase>2){ 
+        pauseTimer(); 
+        return; 
+      }
+      if(remaining[phase]>0){
+        remaining[phase]--;
+        if(phase===0 && timeBrief) timeBrief.textContent = formatClock(remaining[0]);
+        if(phase===1 && timeDrive) timeDrive.textContent = formatClock(remaining[1]);
+        if(phase===2 && timeRef) timeRef.textContent = formatClock(remaining[2]);
+      }else{
+        beep();
+        const phaseNames = ['Brief', 'Körning', 'Reflektion'];
+        if(phase<2){ 
+          toast.success(`${phaseNames[phase]} klar! Nästa: ${phaseNames[phase+1]}`);
+          setPhase(phase+1); 
+        }
+        else{
+          pauseTimer();
+          setPhase(3);
+          toast.success('Pass klart! Bra jobbat 🎉', 'Session slutförd');
+          if(state.settings.autoLog || autoLog?.checked){
+            promptLogAfterSession();
+          }
+          if(state.checklist.autoResetPre){
+            state.checklist.preDrive = Array(preDriveItems.length).fill(false);
+          }
+          saveState();
+        }
+      }
+    }
+
+    if(startTimerBtn) startTimerBtn.onclick = startTimer;
+    if(pauseTimerBtn) pauseTimerBtn.onclick = pauseTimer;
+    if(resetTimerBtn) resetTimerBtn.onclick = resetTimer;
+
+    function renderCurrentPassUI(){
+      if(!currentPassSelect) return;
+      
+      currentPassSelect.innerHTML = "";
+      state.passes.forEach(p=>{
+        const o = document.createElement("option");
+        o.value = p.id; 
+        o.textContent = `Pass ${p.id} – ${p.fokus}`;
+        if(p.id===state.currentPassId) o.selected = true;
+        currentPassSelect.appendChild(o);
+      });
+      
+      currentPassSelect.onchange = ()=>{
+        state.currentPassId = Number(currentPassSelect.value);
+        saveState();
+      };
+
+      const p = state.passes.find(x=>x.id===state.currentPassId);
+      if(!p) return;
+      
+      if(cpTitle) cpTitle.textContent = `Pass ${p.id} – ${p.fokus}`;
+      if(cpEnv) cpEnv.textContent = p.miljo;
+      if(cpGoal) cpGoal.textContent = p.mal;
+      if(cpStatus) {
+        cpStatus.value = p.status;
+        cpStatus.onchange = ()=>{ 
+          p.status = cpStatus.value; 
+          saveState(); 
+          renderPlan(); 
+          toast.success(`Status uppdaterad till "${cpStatus.value}"`);
+        };
+      }
+      if(cpProgressTag) {
+        cpProgressTag.textContent = p.status;
+        cpProgressTag.className = "tag "+(p.status==='Sitter'?'ok':(p.status==='Övar'?'warn':''));
+      }
+      if(markDone) {
+        markDone.onclick = ()=>{ 
+          p.status='Sitter'; 
+          saveState(); 
+          renderCurrentPassUI(); 
+          renderPlan(); 
+          toast.success('Pass markerat som "Sitter"');
+        };
+      }
+      if(sessionNotesBtn) {
+        sessionNotesBtn.onclick = async ()=>await editPassNotes(p.id);
+      }
+    }
+
+    function promptLogAfterSession(){
+      const p = state.passes.find(x=>x.id===state.currentPassId);
+      if(!p) return;
+      const totalMin = Number(tBrief?.value||0)+Number(tDrive?.value||0)+Number(tRef?.value||0);
+      const fDate = document.getElementById("fDate");
+      const fPass = document.getElementById("fPass");
+      const fMinutes = document.getElementById("fMinutes");
+      const fEnv = document.getElementById("fEnv");
+      const fWhat = document.getElementById("fWhat");
+      
+      if(fDate) fDate.value = new Date().toISOString().slice(0,10);
+      if(fPass) fPass.value = String(p.id);
+      if(fMinutes) fMinutes.value = String(totalMin);
+      if(fEnv) fEnv.value = sessionEnv?.value || p.miljo;
+      if(fWhat) fWhat.value = p.fokus;
+      showSection("log");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    // Quick notes
+    const quickNotes = document.getElementById("quickNotes");
+    const quickGood = document.getElementById("quickGood");
+    const quickImprove = document.getElementById("quickImprove");
+    const openLogForm = document.getElementById("openLogForm");
+    
+    async function addQuickNote(type){
+      const label = type==="good"?"Gick bra":"Att förbättra";
+      const txt = await modal.prompt(`${label}:`);
+      if(!txt) return;
+      state.quickNotes.push({id:Date.now(), type, txt});
+      saveState();
+      renderQuickNotes();
+      toast.success(`${label} tillagt`);
+    }
+    
+    if(quickGood) quickGood.onclick = ()=>addQuickNote("good");
+    if(quickImprove) quickImprove.onclick = ()=>addQuickNote("imp");
+    if(openLogForm) openLogForm.onclick = ()=>{ showSection("log"); };
+
+    function renderQuickNotes(){
+      if(!quickNotes) return;
+      quickNotes.innerHTML = "";
+      state.quickNotes.forEach(n=>{
+        const div = document.createElement("div");
+        div.className="item";
+        div.innerHTML = `
+          <span class="tag ${n.type==='good'?'ok':'warn'}">${n.type==='good'?'Gick bra':'Att förbättra'}</span>
+          <div style="flex:1">${escapeHtml(n.txt)}</div>
+          <button class="btn ghost small">Ta bort</button>
+        `;
+        const delBtn = div.querySelector("button");
+        if(delBtn) {
+          delBtn.onclick = ()=>{
+            state.quickNotes = state.quickNotes.filter(x=>x.id!==n.id);
+            saveState(); 
+            renderQuickNotes();
+            toast.info('Anteckning borttagen');
+          };
+        }
+        quickNotes.appendChild(div);
+      });
+    }
+
+    // ---------- Logg ----------
+    const fDate = document.getElementById("fDate");
+    const fPass = document.getElementById("fPass");
+    const fMinutes = document.getElementById("fMinutes");
+    const fEnv = document.getElementById("fEnv");
+    const fWhat = document.getElementById("fWhat");
+    const fGood = document.getElementById("fGood");
+    const fImprove = document.getElementById("fImprove");
+    const fHomework = document.getElementById("fHomework");
+    const saveLogBtn = document.getElementById("saveLog");
+    const clearFormBtn = document.getElementById("clearForm");
+    const logList = document.getElementById("logList");
+    const logSearch = document.getElementById("logSearch");
+    const exportBtn = document.getElementById("exportBtn");
+    const importFile = document.getElementById("importFile");
+    const printBtn = document.getElementById("printBtn");
+
+    function populatePassSelects(){
+      if(!fPass) return;
+      fPass.innerHTML = "";
+      state.passes.forEach(p=>{
+        const o = document.createElement("option");
+        o.value = p.id; 
+        o.textContent = `Pass ${p.id} – ${p.fokus}`;
+        fPass.appendChild(o);
+      });
+    }
+
+    function saveLog(){
+      if(!fDate?.value && fDate) fDate.value = new Date().toISOString().slice(0,10);
+      const log = {
+        id: Date.now(),
+        date: fDate?.value || "",
+        passId: Number(fPass?.value || 1),
+        minutes: Number(fMinutes?.value||0),
+        env: fEnv?.value || "",
+        what: fWhat?.value || "",
+        good: fGood?.value || "",
+        improve: fImprove?.value || "",
+        homework: fHomework?.value || "",
+      };
+      state.logs.unshift(log);
+      
+      const p = state.passes.find(x=>x.id===log.passId);
+      if(p && sessionEnv && !sessionEnv.value) sessionEnv.value = log.env || p.miljo;
+      
+      if(state.quickNotes.length){
+        const goodList = state.quickNotes.filter(n=>n.type==='good').map(n=>"• "+n.txt).join("\n");
+        const impList = state.quickNotes.filter(n=>n.type!=='good').map(n=>"• "+n.txt).join("\n");
+        log.good = (log.good? log.good+"\n":"") + goodList;
+        log.improve = (log.improve? log.improve+"\n":"") + impList;
+        state.quickNotes = [];
+      }
+      saveState();
+      clearForm();
+      renderLogList();
+      toast.success('Logg sparad', 'Klart!');
+    }
+
+    function clearForm(){
+      if(fDate) fDate.value=""; 
+      if(fPass) fPass.value=String(state.currentPassId);
+      if(fMinutes) fMinutes.value = String(Number(tBrief?.value||0)+Number(tDrive?.value||0)+Number(tRef?.value||0));
+      if(fEnv) fEnv.value=""; 
+      if(fWhat) fWhat.value=""; 
+      if(fGood) fGood.value=""; 
+      if(fImprove) fImprove.value=""; 
+      if(fHomework) fHomework.value="";
+      renderQuickNotes();
+    }
+
+    if(saveLogBtn) saveLogBtn.onclick = saveLog;
+    if(clearFormBtn) clearFormBtn.onclick = ()=>{ clearForm(); toast.info('Formulär tömt'); };
+
+    function renderLogList(){
+      if(!logList) return;
+      logList.innerHTML = "";
+      const q = (logSearch?.value||"").toLowerCase();
+      const filtered = state.logs.filter(l=>{
+        if(!q) return true;
+        return Object.values(l).some(v=>String(v).toLowerCase().includes(q));
+      });
+      
+      if(!filtered.length){
+        const d = document.createElement("div");
+        d.className="muted"; 
+        d.textContent="Inga loggar ännu. Kör ett pass och spara en logg!";
+        logList.appendChild(d);
+        return;
+      }
+      
+      filtered.forEach(l=>{
+        const p = state.passes.find(x=>x.id===l.passId);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="row">
+            <div><b>${l.date}</b> – Pass ${l.passId} ${p? "– "+p.fokus : ""}</div>
+            <div class="spacer"></div>
+            <span class="tag">${l.minutes} min</span>
+          </div>
+          ${l.env? `<div class="muted small"><b>Miljö:</b> ${escapeHtml(l.env)}</div>`:""}
+          ${l.what? `<div class="muted small"><b>Vad:</b> ${escapeHtml(l.what)}</div>`:""}
+          ${(l.good||l.improve||l.homework)? `<div class="hr"></div>`:""}
+          ${l.good? `<div><b>Gick bra:</b><br><pre class="muted small">${escapeHtml(l.good)}</pre></div>`:""}
+          ${l.improve? `<div><b>Att förbättra:</b><br><pre class="muted small">${escapeHtml(l.improve)}</pre></div>`:""}
+          ${l.homework? `<div><b>Hemläxa:</b><br><pre class="muted small">${escapeHtml(l.homework)}</pre></div>`:""}
+          <div class="row" style="margin-top: var(--space-sm)">
+            <button class="btn alt small" data-edit="${l.id}">Redigera</button>
+            <button class="btn ghost small" data-del="${l.id}">Ta bort</button>
+            <div class="spacer"></div>
+            <button class="btn small" data-copy="${l.id}">Kopiera</button>
+          </div>
+        `;
+        logList.appendChild(card);
+      });
+      
+      logList.querySelectorAll("[data-del]").forEach(b=>{
+        b.onclick = async ()=>{
+          const id = Number(b.getAttribute("data-del"));
+          if(await modal.confirm("Vill du ta bort denna logg?")){ 
+            state.logs = state.logs.filter(x=>x.id!==id); 
+            saveState(); 
+            renderLogList(); 
+            toast.success('Logg borttagen');
+          }
+        };
+      });
+      
+      logList.querySelectorAll("[data-edit]").forEach(b=>{
+        b.onclick = ()=>{
+          const id = Number(b.getAttribute("data-edit"));
+          const l = state.logs.find(x=>x.id===id);
+          if(!l) return;
+          showSection("log");
+          const detailsEl = document.querySelector("details[open] summary");
+          if(detailsEl) detailsEl.scrollIntoView({behavior:"smooth",block:"center"});
+          if(fDate) fDate.value = l.date;
+          if(fPass) fPass.value = String(l.passId);
+          if(fMinutes) fMinutes.value = String(l.minutes);
+          if(fEnv) fEnv.value = l.env;
+          if(fWhat) fWhat.value = l.what;
+          if(fGood) fGood.value = l.good;
+          if(fImprove) fImprove.value = l.improve;
+          if(fHomework) fHomework.value = l.homework;
+          
+          if(saveLogBtn) {
+            saveLogBtn.textContent = "Uppdatera logg";
+            saveLogBtn.onclick = ()=>{
+              l.date = fDate?.value || l.date; 
+              l.passId=Number(fPass?.value || l.passId); 
+              l.minutes=Number(fMinutes?.value||0);
+              l.env=fEnv?.value || ""; 
+              l.what=fWhat?.value || ""; 
+              l.good=fGood?.value || ""; 
+              l.improve=fImprove?.value || ""; 
+              l.homework=fHomework?.value || "";
+              saveState(); 
+              renderLogList(); 
+              saveLogBtn.textContent="Spara logg"; 
+              saveLogBtn.onclick=saveLog; 
+              clearForm();
+              toast.success('Logg uppdaterad');
+            };
+          }
+        };
+      });
+      
+      logList.querySelectorAll("[data-copy]").forEach(b=>{
+        b.onclick = ()=>{
+          const id = Number(b.getAttribute("data-copy"));
+          const l = state.logs.find(x=>x.id===id);
+          if(!l) return;
+          const p = state.passes.find(x=>x.id===l.passId);
+          const txt = [
+            `Datum: ${l.date}`,
+            `Pass: ${l.passId} – ${p? p.fokus:""}`,
+            `Tid: ${l.minutes} min`,
+            l.env? `Miljö: ${l.env}`:"",
+            l.what? `Vad: ${l.what}`:"",
+            l.good? `Gick bra:\n${l.good}`:"",
+            l.improve? `Att förbättra:\n${l.improve}`:"",
+            l.homework? `Hemläxa:\n${l.homework}`:"",
+          ].filter(Boolean).join("\n");
+          navigator.clipboard.writeText(txt).then(()=>toast.success('Kopierat till urklipp'));
+        };
+      });
+    }
+    
+    if(logSearch) logSearch.oninput = renderLogList;
+
+    if(exportBtn) {
+      exportBtn.onclick = ()=>{
+        const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "handledarboken_export.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast.success('Data exporterad');
+      };
+    }
+    
+    if(importFile) {
+      importFile.onchange = async (e)=>{
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = async ()=>{
+          try{
+            const data = JSON.parse(reader.result);
+            if(await modal.confirm("Importera och skriva över nuvarande data?")){ 
+              state = data; 
+              saveState(); 
+              location.reload();
+            }
+          }catch(err){ 
+            toast.error('Ogiltig JSON-fil'); 
+          }
+        };
+        reader.readAsText(file);
+      };
+    }
+    
+    if(printBtn) printBtn.onclick = ()=>{ window.print(); toast.info('Utskrift förberedd'); };
+
+    // ---------- Stats & Settings ----------
+    const sTotalMin = document.getElementById("sTotalMin");
+    const sSessions = document.getElementById("sSessions");
+    const sMastered = document.getElementById("sMastered");
+    const recentLogs = document.getElementById("recentLogs");
+    const setBrief = document.getElementById("setBrief");
+    const setDrive = document.getElementById("setDrive");
+    const setRef = document.getElementById("setRef");
+    const setAutoLog = document.getElementById("setAutoLog");
+    const saveDefaults = document.getElementById("saveDefaults");
+    const hardReset = document.getElementById("hardReset");
+
+    function renderStats(){
+      const minutes = state.logs.reduce((s,l)=>s+(Number(l.minutes)||0),0);
+      if(sTotalMin) sTotalMin.textContent = minutes+" min";
+      if(sSessions) sSessions.textContent = String(state.logs.length);
+      if(sMastered) sMastered.textContent = `${state.passes.filter(p=>p.status==="Sitter").length}/12`;
+      
+      if(recentLogs) {
+        recentLogs.innerHTML = "";
+        state.logs.slice(0,5).forEach(l=>{
+          const p = state.passes.find(x=>x.id===l.passId);
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `<div class="muted small">${l.date} – Pass ${l.passId} ${p? "– "+p.fokus:""} • ${l.minutes} min</div>`;
+          recentLogs.appendChild(row);
+        });
+      }
+
+      if(setBrief) setBrief.value = String(state.timers.brief);
+      if(setDrive) setDrive.value = String(state.timers.drive);
+      if(setRef) setRef.value = String(state.timers.ref);
+      if(setAutoLog) setAutoLog.checked = !!state.settings.autoLog;
+    }
+
+    if(saveDefaults) {
+      saveDefaults.onclick = ()=>{
+        state.timers.brief = Number(setBrief?.value||0);
+        state.timers.drive = Number(setDrive?.value||0);
+        state.timers.ref = Number(setRef?.value||0);
+        state.settings.autoLog = setAutoLog?.checked || false;
+        saveState();
+        if(tBrief) tBrief.value = String(state.timers.brief);
+        if(tDrive) tDrive.value = String(state.timers.drive);
+        if(tRef) tRef.value = String(state.timers.ref);
+        initTimerFromDefaults();
+        toast.success('Inställningar sparade');
+      };
+    }
+
+    if(hardReset) {
+      hardReset.onclick = async ()=>{
+        if(await modal.confirm("Detta raderar ALLT sparat innehåll. Vill du fortsätta?", "Varning!")){
+          localStorage.removeItem(STORAGE_KEY);
+          toast.warning('All data raderad. Laddar om...');
+          setTimeout(()=>location.reload(), 1500);
+        }
+      };
+    }
+
+    // ---------- Utils ----------
+    function escapeHtml(s){ 
+      return String(s).replace(/[&<>"']/g, c=>({ 
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;" 
+      }[c])); 
+    }
+
+    // ---------- Initial render ----------
+    function renderAll(refreshPlan=true){
+      if(refreshPlan) renderPlan();
+      renderChecklist();
+      renderCurrentPassUI();
+      initTimerFromDefaults();
+      renderQuickNotes();
+      populatePassSelects();
+      renderStats();
+    }
+    
+    renderAll();
+
+    // Preselect defaults in log form
+    if(fDate) fDate.value = new Date().toISOString().slice(0,10);
+    if(fPass) fPass.value = String(state.currentPassId);
+    if(fMinutes) fMinutes.value = String(Number(tBrief?.value||0)+Number(tDrive?.value||0)+Number(tRef?.value||0));
+
+    // Accessibility
+    document.addEventListener("keydown", (e)=>{
+      if(e.key===" " && document.activeElement===startTimerBtn){ 
+        e.preventDefault(); 
+        startTimer(); 
+      }
+      if(e.key===" " && document.activeElement===pauseTimerBtn){ 
+        e.preventDefault(); 
+        pauseTimer(); 
+      }
+      if(e.key===" " && document.activeElement===resetTimerBtn){ 
+        e.preventDefault(); 
+        resetTimer(); 
+      }
+    });
+
+    // Auto-reset checklist when changing pass
+    if(currentPassSelect) {
+      currentPassSelect.addEventListener("change", ()=>{
+        if(state.checklist.autoResetPre){
+          state.checklist.preDrive = Array(preDriveItems.length).fill(false);
+          saveState();
+        }
+      });
+    }
+
+    // Initialize with Plan section
+    showSection("plan");
+
+    // Show welcome toast
+    setTimeout(()=>{
+      toast.info('Välkommen till Handledarboken!', 'Körplan laddad');
+    }, 500);
+
+    // Prevent pull-to-refresh on mobile
+    let lastTouchY = 0;
+    document.addEventListener('touchstart', (e) => {
+      lastTouchY = e.touches[0].clientY;
+    }, { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+      const touchY = e.touches[0].clientY;
+      const touchDiff = touchY - lastTouchY;
+      
+      if (window.scrollY === 0 && touchDiff > 0) {
+        e.preventDefault();
+      }
+      
+      lastTouchY = touchY;
+    }, { passive: false });
+  </script>
+</body>
+</html>
